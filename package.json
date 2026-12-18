@@ -1,0 +1,35 @@
+{
+  "name": "gestion-reclamos-tienda",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplicación web para registrar y gestionar reclamos de clientes de una tienda",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "test": "node --test",
+    "lint": "eslint .",
+    "verificar-contenedor": "node scripts/verificar-contenedor.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "ejs": "^3.1.10",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "js-yaml": "^4.3.3",
+    "jsonwebtoken": "^9.0.2",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.14",
+    "pg": "^8.12.0",
+    "pg-mem": "^3.0.5"
+  },
+  "devDependencies": {
+    "eslint": "^9.9.0",
+    "supertest": "^7.0.0"
+  }
+}

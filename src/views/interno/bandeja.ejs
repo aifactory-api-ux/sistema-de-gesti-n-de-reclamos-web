@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bandeja de reclamos</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="barra-navegacion">
+    <div>
+      <span class="barra-navegacion__marca">Gestión de Reclamos</span>
+      <span class="barra-navegacion__usuario"><%= usuario.nombre_completo %> · <%= usuario.rol %></span>
+    </div>
+    <div class="acciones">
+      <form method="post" action="/api/auth/logout">
+        <button class="boton boton--secundario" type="submit">Cerrar sesión</button>
+      </form>
+      <a class="boton boton--secundario" href="/interno/reporte">Reporte</a>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <h1 class="titulo">Bandeja de reclamos</h1>
+
+    <% if (aviso) { %>
+      <p class="alerta alerta--error" id="aviso-entrega" role="alert"><%= aviso %></p>
+    <% } %>
+
+    <% if (avisosAlertas.length > 0) { %>
+      <section class="panel" id="avisos-alertas">
+        <h2 class="panel__titulo">Avisos de plazo</h2>
+        <% avisosAlertas.forEach(function (aviso) { %>
+          <div class="aviso-sla <%= aviso.vencido ? 'aviso-sla--vencido' : '' %>" data-alerta-id="<%= aviso.id %>">
+            <span class="aviso-sla__codigo"><%= aviso.codigo_unico %></span>
+            <span class="aviso-sla__texto">
+              <% if (aviso.vencido) { %>
+                Límite de 48 horas vencido hace <%= formatHours(Math.abs(aviso.horas_restantes)) %> h
+              <% } else { %>
+                Alerta preventiva: quedan <%= formatHours(aviso.horas_restantes) %> h para el límite de 48 horas
+              <% } %>
+            </span>
+            <form class="aviso-sla__acciones" method="post" action="/interno/alertas/<%= aviso.id %>/atender">
+              <button class="boton boton--secundario" type="submit">Marcar como atendida</button>
+            </form>
+          </div>
+        <% }); %>
+      </section>
+    <% } %>
+
+    <form class="filtros" method="get" action="/interno/reclamos">
+      <div class="campo">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+          <option value="">Todos</option>
+          <% estados.forEach(function (estado) { %>
+            <option value="<%= estado %>" <%= estadoFiltro === estado ? 'selected' : '' %>><%= estado %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="orden">Orden</label>
+        <select id="orden" name="orden">
+          <option value="fecha" <%= orden === 'fecha' ? 'selected' : '' %>>Fecha de registro</option>
+          <option value="sla" <%= orden === 'sla' ? 'selected' : '' %>>Urgencia de SLA</option>
+        </select>
+      </div>
+      <button class="boton boton--primario" type="submit">Filtrar</button>
+    </form>
+
+    <% if (reclamos.length === 0) { %>
+      <p class="alerta">No hay reclamos para mostrar con el filtro aplicado.</p>
+    <% } else { %>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Fecha de registro</th>
+            <th>Cliente</th>
+            <th>Canal</th>
+            <th>Estado</th>
+            <th>Tiempo en estado abierto</th>
+            <th>Antigüedad</th>
+            <th>Horas restantes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% reclamos.forEach(function (reclamo) { %>
+            <tr>
+              <td><a href="/interno/reclamos/<%= reclamo.codigo_unico %>"><%= reclamo.codigo_unico %></a></td>
+              <td><%= new Date(reclamo.fecha_registro).toISOString().slice(0, 16).replace('T', ' ') %></td>
+              <td><%= reclamo.nombre_completo %></td>
+              <td><%= reclamo.canal %></td>
+              <td><span class="insignia insignia--<%= reclamo.estado_actual.toLowerCase().replace(/\s+/g, '-') %>"><%= reclamo.estado_actual %></span></td>
+              <td><%= reclamo.horas_transcurridas %> h</td>
+              <td><%= reclamo.antiguedad_dias %> d</td>
+              <td>
+                <span class="sla sla--<%= reclamo.estado_sla %>">
+                  <% if (reclamo.sla_vencido) { %>
+                    Vencido: <%= Math.abs(reclamo.horas_restantes) %> h
+                  <% } else { %>
+                    <%= reclamo.horas_restantes %> h
+                  <% } %>
+                </span>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso al panel de reclamos</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="pagina-login">
+  <main class="tarjeta-login">
+    <header class="marca">
+      <span class="marca__nombre">Gestión de Reclamos</span>
+      <span class="marca__subtitulo">Acceso interno · equipo de atención</span>
+    </header>
+
+    <% if (error) { %>
+      <p class="alerta alerta--error" role="alert"><%= error %></p>
+    <% } %>
+
+    <form class="formulario" method="post" action="/interno/login">
+      <div class="campo">
+        <label for="correo">Correo corporativo</label>
+        <input type="email" id="correo" name="correo" value="<%= correo %>" autocomplete="username" required>
+      </div>
+
+      <div class="campo">
+        <label for="contrasena">Contraseña</label>
+        <input type="password" id="contrasena" name="contrasena" autocomplete="current-password" required>
+      </div>
+
+      <button class="boton boton--primario" type="submit">Ingresar</button>
+    </form>
+
+    <p class="aviso-seguridad">
+      El acceso es restringido al equipo de atención al cliente, la jefatura de servicio y la
+      gerencia de operaciones. El tratamiento de datos personales se realiza conforme a la Ley 19.628
+      y la sesión se cierra automáticamente tras 30 minutos de inactividad.
+    </p>
+  </main>
+</body>
+</html>

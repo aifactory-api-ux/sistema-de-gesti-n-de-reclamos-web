@@ -1,0 +1,511 @@
+/*
+ * Estilos de la aplicación.
+ *
+ * Enfoque mobile-first: la base funciona en pantallas de celular y el
+ * panel interno se reorganiza en una grilla a partir de 768px.
+ */
+
+:root {
+  --azul-estructural: #1e3a5f;
+  --naranja-acento: #f28c28;
+  --fondo: #f8fafc;
+  --superficie: #ffffff;
+  --texto: #1f2937;
+  --texto-suave: #64748b;
+  --borde: #e2e8f0;
+
+  --estado-nuevo: #64748b;
+  --estado-revision: #2563eb;
+  --estado-respondido: #16a34a;
+  --estado-escalado: #dc2626;
+  --estado-cerrado: #334155;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+
+.barra-navegacion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1rem;
+  background: var(--azul-estructural);
+  color: var(--superficie);
+}
+
+.barra-navegacion__marca {
+  display: block;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.barra-navegacion__usuario {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.contenido {
+  padding: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.titulo {
+  font-size: 1.4rem;
+  margin: 0 0 1rem;
+}
+
+.panel {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel__titulo {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+  color: var(--azul-estructural);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  padding: 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  background: var(--superficie);
+  font-family: inherit;
+}
+
+/*
+ * Controles fluidos: en pantalla angosta cada control ocupa todo el ancho
+ * disponible, de modo que el formulario se opera sin desplazamiento
+ * horizontal.
+ */
+.campo__control,
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+}
+
+.campo__error {
+  margin: 0;
+  color: var(--estado-escalado);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.campo input[aria-invalid="true"],
+.campo select[aria-invalid="true"],
+.campo textarea[aria-invalid="true"] {
+  border-color: var(--estado-escalado);
+  background: #fef2f2;
+}
+
+/* Aceptación del aviso de protección de datos: la casilla conserva su tamaño. */
+.campo--aceptacion input[type="checkbox"] {
+  width: auto;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.campo__control-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.acciones .boton {
+  width: 100%;
+}
+
+.intro {
+  margin-top: -0.5rem;
+  color: var(--texto-suave);
+}
+
+.boton {
+  display: inline-block;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+.boton--primario {
+  background: var(--naranja-acento);
+  color: #ffffff;
+}
+
+.boton--secundario {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+
+.alerta {
+  background: var(--superficie);
+  border-left: 4px solid var(--naranja-acento);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.alerta--error {
+  border-left-color: var(--estado-escalado);
+}
+
+.alerta--aviso {
+  border-left-color: var(--naranja-acento);
+}
+
+/*
+ * Aviso destacado de SLA: reclamos próximos al límite de 48 horas o ya
+ * vencidos. El fondo y el borde lo separan del resto de la bandeja.
+ */
+.aviso-sla {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: #fff7ed;
+  border: 1px solid var(--naranja-acento);
+  border-left: 6px solid var(--naranja-acento);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.aviso-sla--vencido {
+  background: #fef2f2;
+  border-color: var(--estado-escalado);
+  border-left-color: var(--estado-escalado);
+}
+
+.aviso-sla__codigo {
+  font-weight: 700;
+  color: var(--azul-estructural);
+}
+
+.aviso-sla__texto {
+  font-size: 0.9rem;
+}
+
+.aviso-sla__acciones {
+  margin-top: 0.35rem;
+}
+
+.insignia {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--estado-nuevo);
+}
+
+.insignia--nuevo { background: var(--estado-nuevo); }
+.insignia--en-revisión { background: var(--estado-revision); }
+.insignia--respondido { background: var(--estado-respondido); }
+.insignia--escalado { background: var(--estado-escalado); }
+.insignia--cerrado { background: var(--estado-cerrado); }
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--superficie);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+/*
+ * Contenedor de tablas: en pantalla angosta la tabla se desliza dentro de
+ * su propia caja para no romper el ancho de la página.
+ */
+.tabla-contenedor {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 0.75rem;
+}
+
+.rejilla-metricas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.metrica {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
+.metrica__valor {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--azul-estructural);
+}
+
+.metrica__etiqueta {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* Panel del escritorio: una columna en móvil, dos columnas a partir de 768px. */
+.rejilla-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.datos dt {
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.datos dd {
+  margin: 0 0 0.5rem;
+}
+
+.descripcion {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.historial {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.historial li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--borde);
+  font-size: 0.9rem;
+}
+
+.historial__fecha {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.encabezado-reclamo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sla {
+  font-size: 0.9rem;
+  color: var(--naranja-acento);
+  font-weight: 600;
+}
+
+.sla--ok {
+  color: var(--estado-respondido);
+}
+
+.sla--proximo {
+  color: var(--naranja-acento);
+}
+
+.sla--critico,
+.sla--vencido {
+  color: var(--estado-escalado);
+  font-weight: 700;
+}
+
+.pagina-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.tarjeta-login {
+  width: 100%;
+  max-width: 26rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.marca {
+  display: block;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.marca__nombre {
+  display: block;
+  font-weight: 700;
+  color: var(--azul-estructural);
+  font-size: 1.2rem;
+}
+
+.marca__subtitulo {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.aviso-seguridad {
+  margin-top: 1.5rem;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* El formulario público se mantiene en una sola columna legible. */
+.pagina-publica .contenido {
+  max-width: 46rem;
+}
+
+@media (min-width: 768px) {
+  .barra-navegacion {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+  }
+
+  .contenido {
+    padding: 2rem;
+  }
+
+  .titulo {
+    font-size: 1.75rem;
+  }
+
+  .formulario {
+    flex-direction: row;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .campo {
+    flex: 1 1 14rem;
+  }
+
+  /* El formulario público conserva la columna única en el panel. */
+  .formulario--publico {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .formulario--publico .campo {
+    flex: 0 0 auto;
+  }
+
+  .acciones .boton {
+    width: auto;
+  }
+
+  .rejilla-metricas {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .rejilla-panel {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .aviso-sla {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .datos {
+    grid-template-columns: 12rem 1fr;
+  }
+
+  .datos dd {
+    margin-bottom: 0.35rem;
+  }
+
+  .historial li {
+    flex-direction: row;
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  .historial__fecha {
+    min-width: 11rem;
+  }
+}

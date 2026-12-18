@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reclamo <%= reclamo.codigo_unico %></title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="barra-navegacion">
+    <div>
+      <span class="barra-navegacion__marca">Gestión de Reclamos</span>
+      <span class="barra-navegacion__usuario"><%= usuario.nombre_completo %> · <%= usuario.rol %></span>
+    </div>
+    <div class="acciones">
+      <form method="post" action="/api/auth/logout">
+        <button class="boton boton--secundario" type="submit">Cerrar sesión</button>
+      </form>
+      <a class="boton boton--secundario" href="/interno/reporte">Reporte</a>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <div class="encabezado-reclamo">
+      <h1 class="titulo"><%= reclamo.codigo_unico %></h1>
+      <span class="insignia insignia--<%= reclamo.estado_actual.toLowerCase().replace(/\s+/g, '-') %>"><%= reclamo.estado_actual %></span>
+      <span class="sla sla--<%= reclamo.estado_sla %>">Tiempo restante: <%= horasRestantes %> h</span>
+    </div>
+
+    <% if (error) { %>
+      <p class="alerta alerta--error"><%= error %></p>
+    <% } %>
+
+    <% if (notificacionError) { %>
+      <p class="alerta alerta--error"><%= notificacionError %></p>
+    <% } %>
+
+    <% if (avisoAlerta) { %>
+      <section class="panel" id="aviso-alerta">
+        <h2 class="panel__titulo">Aviso de plazo</h2>
+        <div class="aviso-sla <%= avisoAlerta.vencido ? 'aviso-sla--vencido' : '' %>" data-alerta-id="<%= avisoAlerta.id %>">
+          <span class="aviso-sla__codigo"><%= avisoAlerta.codigo_unico %></span>
+          <span class="aviso-sla__texto">
+            <% if (avisoAlerta.vencido) { %>
+              Límite de 48 horas vencido hace <%= formatHours(Math.abs(avisoAlerta.horas_restantes)) %> h
+            <% } else { %>
+              Alerta preventiva: quedan <%= formatHours(avisoAlerta.horas_restantes) %> h para el límite de 48 horas
+            <% } %>
+          </span>
+          <form class="aviso-sla__acciones" method="post" action="/interno/alertas/<%= avisoAlerta.id %>/atender">
+            <button class="boton boton--secundario" type="submit">Marcar como atendida</button>
+          </form>
+        </div>
+      </section>
+    <% } %>
+
+    <div class="rejilla-panel">
+      <section class="panel">
+        <h2 class="panel__titulo">Indicadores de atención</h2>
+        <dl class="datos">
+          <dt>Tiempo en estado abierto</dt>
+          <dd><%= reclamo.horas_transcurridas %> h</dd>
+          <dt>Antigüedad del caso</dt>
+          <dd><%= reclamo.antiguedad_dias %> días (<%= reclamo.antiguedad_horas %> h)</dd>
+          <dt>Horas restantes</dt>
+          <dd>
+            <% if (reclamo.sla_vencido) { %>
+              Vencido hace <%= Math.abs(reclamo.horas_restantes) %> h
+            <% } else { %>
+              <%= reclamo.horas_restantes %> h
+            <% } %>
+          </dd>
+          <dt>Fecha de registro</dt>
+          <dd><%= new Date(reclamo.fecha_registro).toISOString().slice(0, 16).replace('T', ' ') %></dd>
+          <dt>Fecha límite</dt>
+          <dd><%= new Date(reclamo.fecha_limite).toISOString().slice(0, 16).replace('T', ' ') %></dd>
+          <dt>Fecha de cierre</dt>
+          <dd><%= reclamo.fecha_cierre ? new Date(reclamo.fecha_cierre).toISOString().slice(0, 16).replace('T', ' ') : 'No cerrado' %></dd>
+        </dl>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__titulo">Datos del cliente</h2>
+        <dl class="datos">
+          <dt>Nombre</dt>
+          <dd><%= reclamo.nombre_completo %></dd>
+          <% if (reclamo.dato_contacto) { %>
+            <dt>Contacto</dt>
+            <dd><%= reclamo.dato_contacto %> (<%= reclamo.tipo_contacto %>)</dd>
+          <% } %>
+          <dt>Número de pedido</dt>
+          <dd><%= reclamo.numero_pedido || 'No informado' %></dd>
+          <dt>Canal de origen</dt>
+          <dd><%= reclamo.canal %></dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2 class="panel__titulo">Descripción del reclamo</h2>
+      <p class="descripcion"><%= reclamo.descripcion %></p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__titulo">Cambio de estado</h2>
+      <% if (transiciones.length === 0) { %>
+        <p class="alerta">Este reclamo no admite cambios de estado.</p>
+      <% } else { %>
+        <form class="formulario" id="cambio-estado" method="post" action="/interno/reclamos/<%= reclamo.codigo_unico %>/estado">
+          <div class="campo">
+            <label for="estado">Nuevo estado</label>
+            <select id="estado" name="estado">
+              <% transiciones.forEach(function (estado) { %>
+                <option value="<%= estado %>"><%= estado %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="justificacion">Justificación</label>
+            <input id="justificacion" name="justificacion" type="text" placeholder="Motivo del cambio de estado">
+          </div>
+          <button class="boton boton--primario" type="submit">Actualizar estado</button>
+        </form>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__titulo">Respuestas formales</h2>
+      <% if (respuestas.length === 0) { %>
+        <p>El reclamo todavía no tiene respuestas formales registradas.</p>
+      <% } else { %>
+        <ul class="historial">
+          <% respuestas.forEach(function (respuesta) { %>
+            <li>
+              <span class="historial__fecha"><%= respuesta.fecha_envio_texto %></span>
+              <span class="historial__estado"><%= respuesta.texto_respuesta %></span>
+              <span class="historial__usuario"><%= respuesta.usuario_nombre %></span>
+              <span class="historial__usuario">
+                <%= respuesta.correo_notificado ? 'Cliente notificado por correo' : 'Sin notificación al cliente' %>
+              </span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+
+      <% if (puedeResponder) { %>
+        <form class="formulario" id="formulario-respuesta" method="post" action="/interno/reclamos/<%= reclamo.codigo_unico %>/respuestas">
+          <div class="campo">
+            <label for="respuesta">Respuesta para el cliente</label>
+            <textarea id="respuesta" name="respuesta" rows="4" placeholder="Escribe la respuesta formal al cliente"></textarea>
+          </div>
+          <button class="boton boton--primario" type="submit">Enviar respuesta</button>
+        </form>
+      <% } else { %>
+        <p class="alerta">Este reclamo no admite nuevas respuestas formales.</p>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__titulo">Historial de auditoría</h2>
+      <% if (historial.length === 0) { %>
+        <p>Sin movimientos registrados.</p>
+      <% } else { %>
+        <ul class="historial">
+          <% historial.forEach(function (entrada) { %>
+            <li>
+              <span class="historial__fecha"><%= entrada.fecha_hora_texto %></span>
+              <span class="historial__estado">
+                <%= entrada.estado_anterior || 'Registro' %> → <%= entrada.estado_nuevo %>
+              </span>
+              <span class="historial__usuario"><%= entrada.usuario_nombre || 'Sistema' %></span>
+              <% if (entrada.justificacion) { %>
+                <span class="historial__usuario"><%= entrada.justificacion %></span>
+              <% } %>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

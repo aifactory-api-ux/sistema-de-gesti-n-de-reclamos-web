@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reclamo <%= reclamo.codigo_unico %> registrado</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="pagina-publica">
+  <header class="barra-navegacion">
+    <span class="barra-navegacion__marca">Gestión de Reclamos</span>
+  </header>
+
+  <main class="contenido">
+    <h1 class="titulo">Reclamo registrado</h1>
+
+    <p class="alerta alerta--aviso" id="confirmacion" role="status">
+      Tu reclamo quedó registrado con el código
+      <strong id="codigo-reclamo"><%= reclamo.codigo_unico %></strong>.
+      Te responderemos por correo en un plazo máximo de 48 horas.
+    </p>
+
+    <% if (reclamo.reclamo_asociado_codigo) { %>
+      <p class="alerta alerta--aviso" id="reclamo-asociado" role="status">
+        Detectamos que ya existe un reclamo tuyo con el mismo número de pedido:
+        <strong id="codigo-reclamo-asociado"><%= reclamo.reclamo_asociado_codigo %></strong>.
+        Tu nuevo reclamo quedó asociado a ese caso, de modo que el equipo de atención
+        continúa el seguimiento de ambos como uno solo.
+      </p>
+    <% } %>
+
+    <section class="panel">
+      <h2 class="panel__titulo">Resumen de lo enviado</h2>
+      <dl class="datos">
+        <dt>Nombre</dt>
+        <dd><%= reclamo.nombre_completo %></dd>
+        <dt>Canal</dt>
+        <dd><%= reclamo.canal %></dd>
+        <dt>Número de pedido</dt>
+        <dd><%= reclamo.numero_pedido || 'No informado' %></dd>
+        <dt>Estado</dt>
+        <dd><span class="insignia insignia--nuevo"><%= reclamo.estado_actual %></span></dd>
+      </dl>
+    </section>
+
+    <div class="acciones">
+      <a class="boton boton--primario" href="/reclamos">Registrar otro reclamo</a>
+    </div>
+  </main>
+</body>
+</html>

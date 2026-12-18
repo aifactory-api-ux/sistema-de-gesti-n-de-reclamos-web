@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrar un reclamo</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="pagina-publica">
+  <header class="barra-navegacion">
+    <span class="barra-navegacion__marca">Gestión de Reclamos</span>
+  </header>
+
+  <main class="contenido">
+    <h1 class="titulo">Registra tu reclamo</h1>
+    <p class="intro">
+      Cuéntanos qué ocurrió con tu pedido. El equipo de atención revisa cada reclamo y te
+      responde por correo en un plazo máximo de 48 horas.
+    </p>
+
+    <% if (errorGeneral) { %>
+      <p class="alerta alerta--error" id="error-general" role="alert"><%= errorGeneral %></p>
+    <% } %>
+
+    <form class="formulario formulario--publico" id="formulario-reclamo" method="post" action="/reclamos" novalidate>
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input
+          class="campo__control"
+          type="text"
+          id="nombre"
+          name="nombre"
+          value="<%= datos.nombre %>"
+          autocomplete="name"
+          required
+          <%= erroresPorCampo.nombre ? 'aria-invalid="true"' : '' %>>
+        <% if (erroresPorCampo.nombre) { %>
+          <p class="campo__error" id="error-nombre" role="alert"><%= erroresPorCampo.nombre %></p>
+        <% } %>
+      </div>
+
+      <div class="campo">
+        <label for="contacto">Correo electrónico</label>
+        <input
+          class="campo__control"
+          type="email"
+          id="contacto"
+          name="contacto"
+          value="<%= datos.contacto %>"
+          autocomplete="email"
+          required
+          <%= erroresPorCampo.contacto ? 'aria-invalid="true"' : '' %>>
+        <% if (erroresPorCampo.contacto) { %>
+          <p class="campo__error" id="error-contacto" role="alert"><%= erroresPorCampo.contacto %></p>
+        <% } %>
+      </div>
+
+      <div class="campo">
+        <label for="canal">Canal de contacto</label>
+        <select
+          class="campo__control"
+          id="canal"
+          name="canal"
+          required
+          <%= erroresPorCampo.canal ? 'aria-invalid="true"' : '' %>>
+          <option value="">Selecciona una opción</option>
+          <% canales.forEach(function (canal) { %>
+            <option value="<%= canal %>" <%= datos.canal === canal ? 'selected' : '' %>><%= canal %></option>
+          <% }); %>
+        </select>
+        <% if (erroresPorCampo.canal) { %>
+          <p class="campo__error" id="error-canal" role="alert"><%= erroresPorCampo.canal %></p>
+        <% } %>
+      </div>
+
+      <div class="campo">
+        <label for="numero_pedido">Número de pedido (opcional)</label>
+        <input
+          class="campo__control"
+          type="text"
+          id="numero_pedido"
+          name="numero_pedido"
+          value="<%= datos.numero_pedido %>"
+          <%= erroresPorCampo.numero_pedido ? 'aria-invalid="true"' : '' %>>
+        <% if (erroresPorCampo.numero_pedido) { %>
+          <p class="campo__error" id="error-numero_pedido" role="alert"><%= erroresPorCampo.numero_pedido %></p>
+        <% } %>
+      </div>
+
+      <div class="campo">
+        <label for="descripcion">Descripción del reclamo</label>
+        <textarea
+          class="campo__control"
+          id="descripcion"
+          name="descripcion"
+          rows="5"
+          required
+          <%= erroresPorCampo.descripcion ? 'aria-invalid="true"' : '' %>><%= datos.descripcion %></textarea>
+        <% if (erroresPorCampo.descripcion) { %>
+          <p class="campo__error" id="error-descripcion" role="alert"><%= erroresPorCampo.descripcion %></p>
+        <% } %>
+      </div>
+
+      <div class="campo campo--aceptacion">
+        <label class="campo__control-check" for="acepta_aviso">
+          <input
+            type="checkbox"
+            id="acepta_aviso"
+            name="acepta_aviso"
+            value="on"
+            <%= datos.acepta_aviso === 'on' ? 'checked' : '' %>
+            required
+            <%= erroresPorCampo.acepta_aviso ? 'aria-invalid="true"' : '' %>>
+          <span>
+            He leído y acepto el aviso de protección de datos: mis datos se usan
+            únicamente para atender este reclamo, conforme a la Ley 19.628 sobre
+            protección de la vida privada.
+          </span>
+        </label>
+        <% if (erroresPorCampo.acepta_aviso) { %>
+          <p class="campo__error" id="error-acepta_aviso" role="alert"><%= erroresPorCampo.acepta_aviso %></p>
+        <% } %>
+      </div>
+
+      <div class="acciones">
+        <button class="boton boton--primario" type="submit" id="enviar-reclamo">Enviar reclamo</button>
+      </div>
+    </form>
+
+    <p class="aviso-seguridad">
+      Los datos que envías se usan únicamente para atender tu reclamo, conforme a la Ley 19.628
+      sobre protección de la vida privada. Puedes solicitar la eliminación de tus datos
+      escribiendo al equipo de atención al cliente.
+    </p>
+  </main>
+</body>
+</html>

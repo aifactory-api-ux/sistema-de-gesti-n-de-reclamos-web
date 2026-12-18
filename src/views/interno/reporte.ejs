@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reporte de reclamos</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="barra-navegacion">
+    <div>
+      <span class="barra-navegacion__marca">Gestión de Reclamos</span>
+      <span class="barra-navegacion__usuario"><%= usuario.nombre_completo %> · <%= usuario.rol %></span>
+    </div>
+    <form method="post" action="/api/auth/logout">
+      <button class="boton boton--secundario" type="submit">Cerrar sesión</button>
+    </form>
+  </header>
+
+  <main class="contenido">
+    <h1 class="titulo">Reporte de reclamos</h1>
+
+    <form class="filtros" method="get" action="/interno/reporte">
+      <div class="campo">
+        <label for="desde">Desde</label>
+        <input class="campo__control" type="date" id="desde" name="desde" value="<%= desde %>">
+      </div>
+      <div class="campo">
+        <label for="hasta">Hasta</label>
+        <input class="campo__control" type="date" id="hasta" name="hasta" value="<%= hasta %>">
+      </div>
+      <div class="acciones">
+        <button class="boton boton--primario" type="submit">Aplicar rango</button>
+        <a
+          class="boton boton--secundario"
+          id="exportar-excel"
+          href="/interno/reporte/exportar?desde=<%= desde %>&amp;hasta=<%= hasta %>">Exportar a Excel</a>
+      </div>
+    </form>
+
+    <p class="intro">Período analizado: del <%= desdeTexto %> al <%= hastaTexto %>.</p>
+
+    <section class="panel">
+      <h2 class="panel__titulo">Totales por estado</h2>
+      <div class="rejilla-metricas">
+        <% estados.forEach(function (estado) { %>
+          <div class="metrica">
+            <span class="metrica__valor" id="total-<%= estado.toLowerCase().replace(/\s+/g, '-') %>"><%= metricas.por_estado[estado] %></span>
+            <span class="metrica__etiqueta"><%= estado %></span>
+          </div>
+        <% }); %>
+        <div class="metrica">
+          <span class="metrica__valor" id="total-reclamos"><%= metricas.total %></span>
+          <span class="metrica__etiqueta">Reclamos del período</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__valor" id="promedio-respuesta">
+            <%= metricas.promedio_horas_respuesta === null ? 'No disponible' : `${metricas.promedio_horas_respuesta} h` %>
+          </span>
+          <span class="metrica__etiqueta">Tiempo promedio de respuesta</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel__titulo">Reclamos del período</h2>
+      <% if (reclamos.length === 0) { %>
+        <p>No hay reclamos registrados en el período seleccionado.</p>
+      <% } else { %>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Fecha de registro</th>
+                <th>Cliente</th>
+                <th>Canal</th>
+                <th>Estado</th>
+                <th>Fecha de cierre</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% reclamos.forEach(function (reclamo) { %>
+                <tr>
+                  <td><a href="/interno/reclamos/<%= reclamo.codigo_unico %>"><%= reclamo.codigo_unico %></a></td>
+                  <td><%= new Date(reclamo.fecha_registro).toISOString().slice(0, 16).replace('T', ' ') %></td>
+                  <td><%= reclamo.nombre_completo %></td>
+                  <td><%= reclamo.canal %></td>
+                  <td><span class="insignia insignia--<%= reclamo.estado_actual.toLowerCase().replace(/\s+/g, '-') %>"><%= reclamo.estado_actual %></span></td>
+                  <td><%= reclamo.fecha_cierre ? new Date(reclamo.fecha_cierre).toISOString().slice(0, 16).replace('T', ' ') : 'No cerrado' %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>
